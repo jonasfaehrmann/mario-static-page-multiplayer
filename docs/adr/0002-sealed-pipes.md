@@ -1,0 +1,3 @@
+# Pipes are sealed — no sub-level warping
+
+The original Mario levels use pipes to warp players between the overworld and underground tunnel sections. Supporting this in a 50-player race would require two active collision worlds per level simultaneously, with each player's position tracked in whichever sub-world they currently occupy. This complexity is not justified for a racing game where the goal is to reach the Finish Line. Pipes are rendered as decorative scenery; entering them has no effect. The 1-1 Underground and 1-2 Underground levels are separate Race entries in the Cup, not sub-levels accessed via pipe.

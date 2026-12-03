@@ -1,0 +1,20 @@
+{
+  "name": "christmas-dash",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "webpack --mode development --watch",
+    "build": "webpack --mode production",
+    "convert-levels": "node scripts/convertLevel.js"
+  },
+  "dependencies": {
+    "netplayjs": "^0.4.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.0",
+    "webpack": "^5.89.0",
+    "webpack-cli": "^5.1.4",
+    "webpack-dev-server": "^4.15.1",
+    "ts-loader": "^9.5.1",
+    "html-webpack-plugin": "^5.6.0"
+  }
+}

@@ -1,0 +1,3 @@
+# Characters drawn with canvas primitives, no sprite sheets
+
+The original Mario sprite sheets contain Nintendo-copyrighted artwork. Using them in a publicly hosted GitHub Pages game creates IP risk. All Racers are drawn using HTML5 Canvas primitives (rectangles, arcs, triangles) as Christmas elf figures with Santa hats. Each Racer's body color is derived from their player index using evenly-spaced HSL hues, guaranteeing visual distinctiveness for up to 50 simultaneous players. Level tiles are also drawn with canvas primitives using a Christmas color palette (night sky, snow-capped ground, etc.) for the same reason.
