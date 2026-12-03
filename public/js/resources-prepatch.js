@@ -5,7 +5,7 @@
   resources.onReady = function (cb) {
     _origOnReady(function () {
       cb();
-      // After original init() runs, fire christmas afterInit hook if registered
+      // After original init() runs, fire christmas afterInit hook if registered.
       if (window._christmasAfterInit) window._christmasAfterInit();
     });
   };

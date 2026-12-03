@@ -124,11 +124,15 @@
           } else {
             mp.otherPlayers[peerId].pos = data.pos;
           }
-          // Relay to ALL peers (including sender so they see others)
+          // Relay to ALL peers (self-filter on client side)
           var msg = { type: 'moved', id: peerId, pos: data.pos, index: idx };
           for (var pid in peers) {
             peers[pid].conn.send(msg);
           }
+        }
+        if (data.type === 'finish' && peers[peerId]) {
+          // Client crossed finish line — record it on host
+          if (window._recordFinish) window._recordFinish(peerId);
         }
       });
 
@@ -157,10 +161,18 @@
       }
 
       mp.ready = true;
+      mp.totalPlayers = totalPlayers;
       if (mp.onReady) mp.onReady(totalPlayers);
+
+      // Kick off countdown on host
+      if (window.race) {
+        window.race.totalPlayers = totalPlayers;
+        window.race.phase = 'COUNTDOWN';
+        window.race.countdownTick = 0;
+      }
     });
 
-    // Store peers ref so sendPos can broadcast host position
+    // Store peers ref so sendPos / broadcastRaceState can use it
     mp._peers = peers;
   }
 
@@ -184,7 +196,11 @@
       if (data.type === 'start') {
         hideOverlay();
         mp.ready = true;
+        mp.totalPlayers = data.totalPlayers;
         if (mp.onReady) mp.onReady(data.totalPlayers);
+      }
+      if (data.type === 'race') {
+        if (window._applyRaceState) window._applyRaceState(data.state);
       }
       if (data.type === 'moved') {
         if (data.id === mp.myId) return; // don't render ourselves
@@ -213,7 +229,6 @@
   mp.sendPos = function (pos) {
     if (!mp.ready || !pos) return;
     if (mp.isHost) {
-      // Broadcast host position to all peers
       var msg = { type: 'moved', id: mp.myId, pos: pos, index: 0 };
       var peers = mp._peers;
       for (var pid in peers) {
@@ -221,6 +236,27 @@
       }
     } else if (mp._clientConn) {
       mp._clientConn.send({ type: 'pos', pos: pos });
+    }
+  };
+
+  // Host broadcasts race state to all clients (throttled to ~10hz)
+  var _raceThrottle = 0;
+  mp.broadcastRaceState = function (raceState) {
+    if (!mp.ready || !mp.isHost) return;
+    _raceThrottle++;
+    if (_raceThrottle % 2 !== 0) return; // every other frame ≈ 30fps
+    var peers = mp._peers;
+    var msg = { type: 'race', state: raceState };
+    for (var pid in peers) {
+      peers[pid].conn.send(msg);
+    }
+  };
+
+  // Client notifies host it crossed the finish line
+  mp.sendFinish = function () {
+    if (mp.isHost) return; // host handles locally
+    if (mp._clientConn) {
+      mp._clientConn.send({ type: 'finish' });
     }
   };
 
