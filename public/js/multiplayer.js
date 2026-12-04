@@ -131,8 +131,10 @@
           }
         }
         if (data.type === 'finish' && peers[peerId]) {
-          // Client crossed finish line — record it on host
           if (window._recordFinish) window._recordFinish(peerId);
+        }
+        if (data.type === 'died' && peers[peerId]) {
+          if (window._recordDied) window._recordDied(peerId);
         }
       });
 
@@ -246,6 +248,14 @@
     if (mp.isHost) return; // host handles locally
     if (mp._clientConn) {
       mp._clientConn.send({ type: 'finish' });
+    }
+  };
+
+  // Client notifies host it died
+  mp.sendDied = function () {
+    if (mp.isHost) return; // host handles locally
+    if (mp._clientConn) {
+      mp._clientConn.send({ type: 'died' });
     }
   };
 
