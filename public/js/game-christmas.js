@@ -33,6 +33,7 @@
     resultsTick: 0,      // counts up to 180 (6s)
     finishOrder: [],     // [{ id, name, color }] in order of crossing
     dnfIds: [],
+    diedIds: [],         // synced to clients so results screen shows correct 0pt entries
     cumulativePoints: {}, // id → total cup points
     racePoints: {},       // id → points earned this race
     totalPlayers: 1,
@@ -312,21 +313,18 @@
     }
   }
 
-  // Track died players separately — they get 0 points
-  var diedIds = [];
-
   function recordDied(id) {
     if (race.phase !== 'RACING') return;
     // Avoid duplicates or counting already-finished players
-    for (var i = 0; i < diedIds.length; i++) {
-      if (diedIds[i] === id) return;
+    for (var i = 0; i < race.diedIds.length; i++) {
+      if (race.diedIds[i] === id) return;
     }
     for (var j = 0; j < race.finishOrder.length; j++) {
       if (race.finishOrder[j].id === id) return;
     }
-    diedIds.push(id);
+    race.diedIds.push(id);
     // End race when everyone has either finished or died
-    if (race.finishOrder.length + diedIds.length >= race.totalPlayers) {
+    if (race.finishOrder.length + race.diedIds.length >= race.totalPlayers) {
       endRace();
     }
   }
@@ -344,8 +342,8 @@
         if (race.finishOrder[j].id === id) { alreadyFinished = true; break; }
       }
       var alreadyDied = false;
-      for (var k = 0; k < diedIds.length; k++) {
-        if (diedIds[k] === id) { alreadyDied = true; break; }
+      for (var k = 0; k < race.diedIds.length; k++) {
+        if (race.diedIds[k] === id) { alreadyDied = true; break; }
       }
       if (!alreadyFinished && !alreadyDied) race.dnfIds.push(id);
     }
@@ -363,8 +361,8 @@
       race.racePoints[did] = 1;
       race.cumulativePoints[did] = (race.cumulativePoints[did] || 0) + 1;
     }
-    for (var di = 0; di < diedIds.length; di++) {
-      var diid = diedIds[di];
+    for (var di = 0; di < race.diedIds.length; di++) {
+      var diid = race.diedIds[di];
       race.racePoints[diid] = 0;
       // cumulativePoints unchanged (0 added)
       if (!race.cumulativePoints[diid]) race.cumulativePoints[diid] = 0;
@@ -388,9 +386,9 @@
   function resetRace() {
     localFinished = false;
     localDied = false;
-    diedIds = [];
     race.finishOrder = [];
     race.dnfIds = [];
+    race.diedIds = [];
     race.racePoints = {};
     race.countdownTick = 0;
     race.resultsTick = 0;
@@ -423,6 +421,7 @@
         CUP_LEVELS[race.levelIndex].loader();
         patchCurrentLevelLoader();
         localFinished = false;
+        localDied = false;
       }
     }
     race.phase = remoteRace.phase;
@@ -430,6 +429,7 @@
     race.resultsTick = remoteRace.resultsTick || 0;
     race.finishOrder = remoteRace.finishOrder || [];
     race.dnfIds = remoteRace.dnfIds || [];
+    race.diedIds = remoteRace.diedIds || [];
     race.cumulativePoints = remoteRace.cumulativePoints || {};
     race.racePoints = remoteRace.racePoints || {};
     race.totalPlayers = remoteRace.totalPlayers || 1;
@@ -572,8 +572,8 @@
       rows.push({ name: dname, color: dcolor, pts: 1,
                   total: race.cumulativePoints[did] || 0, dead: false, pos: rows.length + 1 });
     }
-    for (var di = 0; di < diedIds.length; di++) {
-      var diid = diedIds[di];
+    for (var di = 0; di < race.diedIds.length; di++) {
+      var diid = race.diedIds[di];
       var mp2 = window.Multiplayer;
       var diname = diid === mp2.myId ? mp2.name : (mp2.otherPlayers[diid] ? mp2.otherPlayers[diid].name : '???');
       var dicolor = diid === mp2.myId ? mp2.color : (mp2.otherPlayers[diid] ? mp2.otherPlayers[diid].color : '#aaa');
