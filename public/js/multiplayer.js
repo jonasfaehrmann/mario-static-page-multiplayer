@@ -146,31 +146,20 @@
       });
     });
 
-    // Wait for Enter to start
-    window.addEventListener('keydown', function startHandler(e) {
-      if (e.key !== 'Enter') return;
-      window.removeEventListener('keydown', startHandler);
-      hideOverlay();
-
+    // startRace() is called by game-christmas.js when host presses Enter in LOBBY.
+    // On first race it's called automatically by the Enter handler registered there.
+    mp.startRace = function () {
+      if (mp.ready) return; // first race only sets ready once
       var allIds = Object.keys(peers);
       var totalPlayers = allIds.length + 1;
-
-      // Tell all clients to start
+      hideOverlay();
       for (var pid in peers) {
         peers[pid].conn.send({ type: 'start', totalPlayers: totalPlayers });
       }
-
       mp.ready = true;
       mp.totalPlayers = totalPlayers;
       if (mp.onReady) mp.onReady(totalPlayers);
-
-      // Kick off countdown on host
-      if (window.race) {
-        window.race.totalPlayers = totalPlayers;
-        window.race.phase = 'COUNTDOWN';
-        window.race.countdownTick = 0;
-      }
-    });
+    };
 
     // Store peers ref so sendPos / broadcastRaceState can use it
     mp._peers = peers;

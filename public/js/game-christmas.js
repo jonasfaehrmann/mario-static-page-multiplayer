@@ -97,6 +97,34 @@
     // Intercept level.loader so WE control cup progression
     interceptLevelLoader();
 
+    // Host: listen for Enter during any LOBBY phase to start the countdown.
+    // This handles both the first race and all subsequent ones.
+    window.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      if (race.phase !== 'LOBBY') return;
+      if (!window.Multiplayer || !window.Multiplayer.isHost) return;
+      var mp = window.Multiplayer;
+      var peers = mp._peers || {};
+      var allIds = Object.keys(peers);
+      var totalPlayers = allIds.length + 1;
+      // Hide the lobby overlay (shown by multiplayer.js or our own LOBBY draw)
+      var overlay = document.getElementById('mp-overlay');
+      if (overlay) overlay.style.display = 'none';
+      // Tell clients to start (or just update totalPlayers for subsequent races)
+      for (var pid in peers) {
+        peers[pid].conn.send({ type: 'start', totalPlayers: totalPlayers });
+      }
+      if (!mp.ready) {
+        mp.ready = true;
+        mp.totalPlayers = totalPlayers;
+        if (mp.onReady) mp.onReady(totalPlayers);
+      } else {
+        mp.totalPlayers = totalPlayers;
+      }
+      race.totalPlayers = totalPlayers;
+      setPhase('COUNTDOWN');
+    });
+
     // Patch update: countdown logic + position sending + snowflakes
     var _origUpdate = window.update;
     window.update = function (dt) {
@@ -162,6 +190,11 @@
       // HUD
       if (race.phase === 'RACING' || race.phase === 'RESULTS' || race.phase === 'CUP_END') {
         drawHUD();
+      }
+
+      // Inter-race LOBBY overlay (races 2-4): host sees "Press Enter", clients wait
+      if (race.phase === 'LOBBY' && race.levelIndex > 0) {
+        drawLobbyOverlay();
       }
 
       // Countdown overlay
@@ -428,6 +461,30 @@
     ctx.fillStyle = '#88ccff';
     ctx.fillText('Race ' + (race.levelIndex + 1) + '/4', 162, 21);
 
+    ctx.restore();
+  }
+
+  function drawLobbyOverlay() {
+    var mp = window.Multiplayer;
+    var levelName = CUP_LEVELS[race.levelIndex].name;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,20,0.75)';
+    ctx.fillRect(44, 90, 168, 60);
+    ctx.strokeStyle = '#FFD700';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(44, 90, 168, 60);
+    ctx.font = 'bold 8px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FFD700';
+    ctx.fillText('Race ' + (race.levelIndex + 1) + '/4: ' + levelName, 128, 108);
+    ctx.font = '6px monospace';
+    if (mp && mp.isHost) {
+      ctx.fillStyle = '#88ff88';
+      ctx.fillText('Press Enter to start!', 128, 124);
+    } else {
+      ctx.fillStyle = '#88ccff';
+      ctx.fillText('Waiting for host…', 128, 124);
+    }
     ctx.restore();
   }
 
