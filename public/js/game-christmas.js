@@ -256,7 +256,14 @@
   function patchCurrentLevelLoader() {
     if (!window.level) return;
     window.level.loader = function () {
-      // Swallow the original reload — host drives next level
+      // Respawn player in place so the update loop doesn't re-trigger die()
+      // (player.js calls level.loader() after death animation completes)
+      if (window.player && window.level) {
+        window.player = new Mario.Player(window.level.playerPos);
+        window.player.noWalk();
+        window.player.noRun();
+        window.player.noJump();
+      }
     };
   }
 
