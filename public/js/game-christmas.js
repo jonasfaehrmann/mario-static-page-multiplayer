@@ -259,11 +259,9 @@
     window.level.loader = function () {
       // Respawn player in place so the update loop doesn't re-trigger die()
       // (player.js calls level.loader() after death animation completes)
-      if (window.player && window.level) {
+      // Don't call noWalk/noRun/noJump — phase-based noInput handles blocking.
+      if (window.level) {
         window.player = new Mario.Player(window.level.playerPos);
-        window.player.noWalk();
-        window.player.noRun();
-        window.player.noJump();
       }
     };
   }
@@ -415,11 +413,14 @@
       race.phase = remoteRace.phase;
       race.countdownTick = remoteRace.countdownTick || 0;
       race.resultsTick = remoteRace.resultsTick || 0;
-      // Load correct level on clients
+      // Load correct level on clients when levelIndex changes
       if (remoteRace.levelIndex !== race.levelIndex) {
         race.levelIndex = remoteRace.levelIndex;
         CUP_LEVELS[race.levelIndex].loader();
         patchCurrentLevelLoader();
+      }
+      // Always reset per-race local flags when transitioning to COUNTDOWN
+      if (remoteRace.phase === 'COUNTDOWN') {
         localFinished = false;
         localDied = false;
       }
