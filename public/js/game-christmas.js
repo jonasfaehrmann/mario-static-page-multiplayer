@@ -15,9 +15,9 @@
   // ── Cup config ─────────────────────────────────────────────────────────────
   var CUP_LEVELS = [
     { name: '1-1 Overworld',   loader: function() { return Mario.oneone(); } },
-    { name: '1-1 Underground', loader: function() { return Mario.oneonetunnel(); } },
-    { name: '1-2 Overworld',   loader: function() { return Mario.onetwo(); } },
-    { name: '1-2 Underground', loader: function() { return Mario.onetwotunnel(); } },
+    { name: '1-2 Underground', loader: function() { return Mario.oneonetunnel(); } },
+    { name: '1-3 Overworld',   loader: function() { return Mario.onetwo(); } },
+    { name: '2-1 Overworld',   loader: function() { return Mario.onetwotunnel(); } },
   ];
   var POINTS_TABLE = [10, 7, 5, 3]; // 1st–4th; 5th+ = 1; DNF = 1
 
