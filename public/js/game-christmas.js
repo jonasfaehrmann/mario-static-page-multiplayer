@@ -97,32 +97,31 @@
     // Intercept level.loader so WE control cup progression
     interceptLevelLoader();
 
-    // Host: listen for Enter during any LOBBY phase to start the countdown.
-    // This handles both the first race and all subsequent ones.
+    // Host: Enter during LOBBY starts countdown; Enter during RESULTS skips to next level.
     window.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
-      if (race.phase !== 'LOBBY') return;
       if (!window.Multiplayer || !window.Multiplayer.isHost) return;
-      var mp = window.Multiplayer;
-      var peers = mp._peers || {};
-      var allIds = Object.keys(peers);
-      var totalPlayers = allIds.length + 1;
-      // Hide the lobby overlay (shown by multiplayer.js or our own LOBBY draw)
-      var overlay = document.getElementById('mp-overlay');
-      if (overlay) overlay.style.display = 'none';
-      // Tell clients to start (or just update totalPlayers for subsequent races)
-      for (var pid in peers) {
-        peers[pid].conn.send({ type: 'start', totalPlayers: totalPlayers });
+      if (race.phase === 'LOBBY') {
+        var mp = window.Multiplayer;
+        var peers = mp._peers || {};
+        var totalPlayers = Object.keys(peers).length + 1;
+        var overlay = document.getElementById('mp-overlay');
+        if (overlay) overlay.style.display = 'none';
+        for (var pid in peers) {
+          peers[pid].conn.send({ type: 'start', totalPlayers: totalPlayers });
+        }
+        if (!mp.ready) {
+          mp.ready = true;
+          mp.totalPlayers = totalPlayers;
+          if (mp.onReady) mp.onReady(totalPlayers);
+        } else {
+          mp.totalPlayers = totalPlayers;
+        }
+        race.totalPlayers = totalPlayers;
+        setPhase('COUNTDOWN');
+      } else if (race.phase === 'RESULTS') {
+        nextLevelOrEnd();
       }
-      if (!mp.ready) {
-        mp.ready = true;
-        mp.totalPlayers = totalPlayers;
-        if (mp.onReady) mp.onReady(totalPlayers);
-      } else {
-        mp.totalPlayers = totalPlayers;
-      }
-      race.totalPlayers = totalPlayers;
-      setPhase('COUNTDOWN');
     });
 
     // Patch update: countdown logic + position sending + snowflakes
@@ -146,12 +145,9 @@
         }
       }
 
-      // Advance results screen
-      if (race.phase === 'RESULTS') {
+      // Advance results screen (host only — clients follow via race state broadcast)
+      if (race.phase === 'RESULTS' && window.Multiplayer && window.Multiplayer.isHost) {
         race.resultsTick++;
-        if (race.resultsTick >= 180) {
-          nextLevelOrEnd();
-        }
       }
 
       updateSnowflakes();
@@ -532,11 +528,18 @@
       ctx.textAlign = 'left';
     }
 
+    ctx.font = '6px monospace';
+    ctx.textAlign = 'center';
     if (race.levelIndex < CUP_LEVELS.length - 1) {
-      ctx.font = '6px monospace';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = '#aaa';
+      ctx.fillText('Next: ' + CUP_LEVELS[race.levelIndex + 1].name, 128, 184);
+    }
+    if (window.Multiplayer && window.Multiplayer.isHost) {
       ctx.fillStyle = '#88ff88';
-      ctx.fillText('Next: ' + CUP_LEVELS[race.levelIndex + 1].name, 128, 192);
+      ctx.fillText('Press Enter to continue', 128, 196);
+    } else {
+      ctx.fillStyle = '#88ccff';
+      ctx.fillText('Waiting for host…', 128, 196);
     }
     ctx.restore();
   }
