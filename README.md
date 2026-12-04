@@ -28,12 +28,20 @@ Race ends when 50% of players cross the finish line — remaining players receiv
 
 ## Deployment
 
-### GitHub Pages
+### GitHub Pages (branch-based, no Actions required)
 
 1. Fork or push this repo to GitHub.
-2. Go to **Settings → Pages → Source** and select **GitHub Actions**.
-3. The included `.github/workflows/static.yml` will automatically deploy on every push to `main`.
-4. The game will be live at `https://<your-username>.github.io/<repo-name>/`.
+2. The repo contains a `gh-pages` branch with the game files at the root.
+3. Go to **Settings → Pages → Source → Deploy from a branch**, select **`gh-pages`** branch and **`/ (root)`** folder, then click **Save**.
+4. The game will be live at `https://<your-username>.github.io/<repo-name>/` within a minute.
+
+> **Updating the game:** After editing files in `main`, copy changed files from `public/` into the `gh-pages` branch root and push — or re-run the commands below:
+> ```bash
+> git checkout gh-pages
+> cp -r public/* .
+> git add -A && git commit -m "Update game files" && git push origin gh-pages
+> git checkout main
+> ```
 
 ### Local
 
