@@ -38,10 +38,8 @@ var oneonetunnel = Mario.oneonetunnel = function() {
   player.pos[1] = level.playerPos[1];
   vX = 0;
 
-  // Floor segments (gaps at 80-82, 120-121, 124-125, 138-144, 153-159)
-  [[0,80],[83,120],[122,124],[126,138],[145,153],[160,212]].forEach(function(s) {
-    level.putFloor(s[0], s[1]);
-  });
+  // Continuous floor — no gaps (original gaps had elevators we don't have)
+  level.putFloor(0, 212);
 
   // Left wall column
   for (var i = 2; i <= 12; i++) level.putBrick(0, i, null);

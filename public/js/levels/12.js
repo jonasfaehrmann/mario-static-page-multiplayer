@@ -1,6 +1,6 @@
 var onetwo = Mario.onetwo = function() {
   level = new Mario.Level({
-    playerPos: [56, 176],
+    playerPos: [56, 160],
     loader: Mario.onetwo,
     background: "#7974FF",
     scrolling: true,
