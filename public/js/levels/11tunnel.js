@@ -133,17 +133,10 @@ var oneonetunnel = Mario.oneonetunnel = function() {
   // Brick shelf cols 145-150 row 8
   for (var c = 145; c <= 150; c++) level.putBrick(c,8,null);
 
-  // Brick platform cols 160-176 rows 10-12
-  for (var c = 160; c <= 176; c++) {
+  // Brick platform cols 160-168 rows 10-12 (stop before flagpole approach)
+  for (var c = 160; c <= 168; c++) {
     for (var r = 10; r <= 12; r++) level.putBrick(c,r,null);
   }
-  // Brick wall cols 170-176 rows 2-9
-  for (var c = 170; c <= 176; c++) {
-    for (var r = 2; r <= 9; r++) level.putBrick(c,r,null);
-  }
-
-  // Pipe at col 168
-  level.putPipe(168, 10, 7);
 
   // Flagpole
   level.putFlagpole(198);
