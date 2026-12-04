@@ -31,9 +31,9 @@ Race ends when 50% of players cross the finish line — remaining players receiv
 ### GitHub Pages
 
 1. Fork or push this repo to GitHub.
-2. Go to **Settings → Pages → Source**.
-3. Select **Deploy from a branch**, choose `main`, folder `/ (root)`.
-4. Save — the game will be live at `https://<your-username>.github.io/<repo-name>/`.
+2. Go to **Settings → Pages → Source** and select **GitHub Actions**.
+3. The included `.github/workflows/static.yml` will automatically deploy on every push to `main`.
+4. The game will be live at `https://<your-username>.github.io/<repo-name>/`.
 
 ### Local
 
